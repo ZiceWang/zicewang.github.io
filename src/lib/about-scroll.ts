@@ -23,6 +23,12 @@ export function aboutScroll(node: HTMLElement) {
 	const rail = node.querySelector<HTMLElement>('.section-rail')!;
 	const cvLink = node.querySelector<HTMLElement>('.cv-link-wrap')!;
 	const arrow = node.querySelector<SVGSVGElement>('.cv-arrow')!;
+	const strokes = [...arrow.querySelectorAll<SVGPathElement>('path')].map((path) => {
+		const length = path.getTotalLength();
+		path.style.strokeDasharray = `${length} ${length}`;
+		path.style.strokeDashoffset = `${length}`;
+		return { path, length };
+	});
 	const panels = [...node.querySelectorAll<HTMLElement>('[data-about-panel]')];
 	const reveals = [...node.querySelectorAll<HTMLElement>('[data-reveal]')].map((element) => {
 		const [start, end] = element.dataset.reveal!.split(',').map(Number);
@@ -30,6 +36,15 @@ export function aboutScroll(node: HTMLElement) {
 	});
 	const motion = matchMedia('(prefers-reduced-motion: reduce)');
 	const clamp = (value: number) => Math.max(0, Math.min(1, value));
+	const drawArrow = (ink: number) => {
+		node.style.setProperty('--cv-arrow-ink', `${ink}`);
+		for (const [index, { path, length }] of strokes.entries()) {
+			// Finish the continuous coil before drawing both arrowhead legs out from its endpoint.
+			const progress = index === 0 ? clamp(ink / 0.85) : clamp((ink - 0.85) / 0.15);
+			path.style.strokeDashoffset = `${length * (1 - progress)}`;
+			path.style.visibility = progress > 0 ? 'visible' : 'hidden';
+		}
+	};
 	let frame = 0;
 	let pinned = false;
 	let top = 0;
@@ -40,7 +55,7 @@ export function aboutScroll(node: HTMLElement) {
 		const phase = (top - node.getBoundingClientRect().top) / step;
 		if (pinned) {
 			const position = clamp((phase - 0.65) / 0.45) + clamp((phase - 1.65) / 0.45);
-			node.style.setProperty('--cv-arrow-ink', `${clamp((phase - 2.65) / 0.65)}`);
+			drawArrow(clamp((phase - 2.65) / 0.65));
 			panels.forEach((panel, index) => {
 				const distance = index - position;
 				// Fade the outgoing text away before bringing the next stage in.
@@ -50,7 +65,7 @@ export function aboutScroll(node: HTMLElement) {
 				panel.inert = index !== Math.round(position);
 			});
 		} else {
-			node.style.setProperty('--cv-arrow-ink', '0');
+			drawArrow(0);
 		}
 		const atEnd = scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
 		for (const { element, start, end } of reveals) {
@@ -108,6 +123,7 @@ export function aboutScroll(node: HTMLElement) {
 			node.style.setProperty('--cv-arrow-stroke', `${width > 0 ? (1.8 * 340) / width : 1.8}`);
 		}
 		node.toggleAttribute('data-scroll-scene', !motion.matches);
+		if (!pinned) drawArrow(0);
 		for (const panel of panels) panel.inert = false;
 		for (const { element } of reveals) element.removeAttribute('data-unrevealed');
 		schedule();

@@ -83,8 +83,9 @@
 				<div class="cv-link-wrap">
 					<a class="text-link" href="/about/">More about me &amp; CV</a>
 					<svg class="cv-arrow" viewBox="0 0 340 230" fill="none" aria-hidden="true">
-						<path class="arrow-coil" pathLength="1" d="M310 190 C292 164 264 158 242 168 C213 182 217 214 246 206 C281 196 277 146 239 129 C210 116 171 135 169 164 C167 187 196 195 212 178 C245 142 213 83 182 59 C158 40 133 29 107 11" />
-						<path class="arrow-tip" pathLength="1" d="M108 34 Q104 22 107 11 Q119 17 132 16" />
+						<path class="arrow-coil" visibility="hidden" d="M310 190 C292 164 264 158 242 168 C213 182 217 214 246 206 C281 196 277 146 239 129 C210 116 171 135 169 164 C167 187 196 195 212 178 C245 142 213 83 182 59 C158 40 133 29 107 11" />
+						<path class="arrow-tip" visibility="hidden" d="M107 11 Q104 22 108 34" />
+						<path class="arrow-tip" visibility="hidden" d="M107 11 Q119 17 132 16" />
 					</svg>
 				</div>
 			</div>
@@ -433,10 +434,6 @@
 	.cv-arrow { display: none; position: absolute; top: calc(100% + .4rem); left: var(--cv-arrow-left, 0px); width: var(--cv-arrow-width, 0px); height: auto; aspect-ratio: 34 / 23; overflow: visible; pointer-events: none; color: var(--accent); }
 	.about:global([data-pinned]) .cv-arrow { display: block; }
 	.cv-arrow path { stroke: currentColor; stroke-width: var(--cv-arrow-stroke, 1.8); stroke-linecap: round; stroke-linejoin: round; }
-	@media (prefers-reduced-motion: no-preference) {
-		.about:global([data-scroll-scene]) .arrow-coil { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--cv-arrow-ink, 0)); }
-		.about:global([data-scroll-scene]) .arrow-tip { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--cv-arrow-ink, 0) - .8) * 5, 1)); }
-	}
 	.about-panel { min-width: 0; scroll-margin-top: 7rem; }
 	.about:global([data-pinned]) { scroll-margin-top: calc(var(--scene-top) - var(--about-step) * .3); }
 	.about:global([data-pinned]) .about-content { gap: 0; align-items: center; }

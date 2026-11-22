@@ -126,8 +126,8 @@ test('About keeps its title fixed while the right column changes with scroll', a
 	await expect(panels.nth(2)).toHaveCSS('opacity', '1');
 	await expect(panels.nth(2)).not.toHaveAttribute('inert');
 	const coil = about.locator('.arrow-coil');
-	const arrowOffset = () => coil.evaluate(element => parseFloat(getComputedStyle(element).strokeDashoffset.replace('calc(', '')));
-	await expect.poll(arrowOffset).toBe(1);
+	const arrowOffset = () => coil.evaluate(element => parseFloat(getComputedStyle(element).strokeDashoffset) / (element as unknown as SVGPathElement).getTotalLength());
+	await expect.poll(arrowOffset).toBeCloseTo(1, 5);
 	await scrollToPhase(2.95);
 	await expect.poll(arrowOffset).toBeGreaterThan(.2);
 	await expect.poll(arrowOffset).toBeLessThan(.8);
@@ -167,10 +167,32 @@ test('CV arrow fits the space below its link across screen sizes', async ({ page
 		await expect(page.locator('body')).toBeVisible();
 		const about = page.locator('#about');
 		await expect(about).toHaveAttribute('data-pinned');
-		await about.evaluate(element => {
+		const seek = async (phase: number) => about.evaluate((element, phase) => {
 			const style = getComputedStyle(element);
-			window.scrollTo({ top: element.getBoundingClientRect().top + scrollY - parseFloat(style.getPropertyValue('--scene-top')) + 3.35 * parseFloat(style.getPropertyValue('--about-step')), behavior: 'instant' });
+			window.scrollTo({ top: element.getBoundingClientRect().top + scrollY - parseFloat(style.getPropertyValue('--scene-top')) + phase * parseFloat(style.getPropertyValue('--about-step')), behavior: 'instant' });
+		}, phase);
+		const coil = about.locator('.arrow-coil');
+		const offset = () => coil.evaluate(element => parseFloat(getComputedStyle(element).strokeDashoffset) / (element as unknown as SVGPathElement).getTotalLength());
+		await seek(3.18);
+		await expect.poll(offset).toBeGreaterThan(0);
+		await expect.poll(offset).toBeLessThan(.1);
+		for (const tip of await about.locator('.arrow-tip').all()) await expect(tip).toHaveCSS('visibility', 'hidden');
+		const partial = await offset();
+		await page.waitForTimeout(100);
+		expect(await offset()).toBe(partial);
+		await seek(3.25);
+		await expect.poll(offset).toBe(0);
+		for (const tip of await about.locator('.arrow-tip').all()) await expect(tip).toHaveCSS('visibility', 'visible');
+		const joins = await about.locator('.cv-arrow').evaluate(element => {
+			const coil = element.querySelector<SVGPathElement>('.arrow-coil')!;
+			const end = coil.getPointAtLength(coil.getTotalLength());
+			return [...element.querySelectorAll<SVGPathElement>('.arrow-tip')].map(tip => {
+				const start = tip.getPointAtLength(0);
+				return Math.hypot(end.x - start.x, end.y - start.y);
+			});
 		});
+		for (const distance of joins) expect(distance).toBeLessThan(.01);
+		await seek(3.35);
 		await expect.poll(() => about.evaluate(element => Number((element as HTMLElement).style.getPropertyValue('--cv-arrow-ink')))).toBe(1);
 		await expect(about.locator('.cv-arrow')).toBeInViewport({ ratio: .99 });
 		const geometry = await about.evaluate(element => {
