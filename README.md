@@ -35,12 +35,25 @@ Browser tests run against the production build on port 4322 and cover desktop an
 
 - `src/routes/+layout.svelte`: shared header, footer, fonts, and global styles
 - `src/routes/`: home, archive, about, article pages, RSS, and sitemap endpoints
-- `src/components/`: landing dial, article layout, and reusable content components
+- `src/components/`: shared navigation, article layout, and reusable content components
+- `src/lib/home-navigation.ts`: homepage section tracking and reading progress
+- `src/lib/about-scroll.ts`: the fixed About title, changing text stages, and legacy interest anchors
+- `src/lib/draw-in.ts`: scroll-controlled scene progress, outlines, and content reveals
+- `src/lib/art-scroll.ts`: the pinned horizontal artwork collage and keyboard focus handling
+- `src/lib/game-scroll.ts`: the fixed Games chapter, horizontal project transitions, and game deep links
+- `src/lib/portfolio.ts`: selected papers and art, music, and game entries with optional media paths
+- `src/components/Portfolio.svelte`: vertical work chapters, project features, and image galleries
+- `src/components/ScrollRail.svelte`: custom scrollbar with chapter ticks, pointer and keyboard controls
 - `src/content/blog/`: Markdown and Svelte Markdown articles
 - `src/lib/server/posts.ts`: validated frontmatter, ordering, and original sources
 - `static/`: favicons and public images
 
-The home page has its own full-screen design. Blog, About, and article pages share one mounted header through SvelteKit's root layout. Navigation uses the built-in client router without snapshot animations or page-load event handlers.
+The home page scrolls through Home, About, Works, Writing, and Contact. About keeps its title fixed while the right column changes through the introduction, research interests, and creative practice. After Making things, a coiled arrow draws toward the CV link. Papers mirrors this layout, with the title on the right and publication details, resource links, and an animated NeurIPS mark on the left.
+
+Works contains papers, art, music, and games, with generous space between chapters. Project titles and descriptions sit above the images. Small experiments presents five personal 3D studies as a horizontal collage driven by vertical scrolling. CTCT and Threshold use synchronized horizontal transitions for their titles, descriptions, and covers. Images open at full resolution where a preview link is provided. Ashlen preserves its screenshot transparency. Contact is the final screen and includes the copyright and social links, without a separate homepage footer. Edit selected entries and local media paths in `src/lib/portfolio.ts`.
+
+The Reyless header is hidden at the top of the homepage and appears after scrolling, highlighting the current section and showing reading progress. All routes share one mounted header through SvelteKit's root layout. Native anchors support direct links and browser history. Scroll position controls outlines, fills, and reveals; stopping or reversing scroll pauses or reverses the effects. Small screens, short viewports, reduced motion, and pages without JavaScript retain readable content in normal flow. The custom scrollbar supports pointer and keyboard controls. Fonts are preloaded locally and the initial page waits for them before appearing.
+
 
 ## Writing posts
 

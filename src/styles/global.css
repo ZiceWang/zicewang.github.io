@@ -1,16 +1,57 @@
+/* The shared layout waits for these fonts before revealing the initial page. */
 @font-face {
 	font-family: 'Atkinson';
 	src: url('../assets/fonts/atkinson-regular.woff') format('woff');
 	font-weight: 400;
 	font-style: normal;
-	font-display: swap;
+	font-display: block;
 }
 @font-face {
 	font-family: 'Atkinson';
 	src: url('../assets/fonts/atkinson-bold.woff') format('woff');
 	font-weight: 700;
 	font-style: normal;
-	font-display: swap;
+	font-display: block;
+}
+@font-face {
+	font-family: 'Outfit';
+	src: url('@fontsource/outfit/files/outfit-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: block;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+		U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Outfit';
+	src: url('@fontsource/outfit/files/outfit-latin-ext-700-normal.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: block;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Outfit';
+	src: url('@fontsource/outfit/files/outfit-latin-300-normal.woff2') format('woff2');
+	font-weight: 300;
+	font-style: normal;
+	font-display: block;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+		U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Outfit';
+	src: url('@fontsource/outfit/files/outfit-latin-ext-300-normal.woff2') format('woff2');
+	font-weight: 300;
+	font-style: normal;
+	font-display: block;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 :root {
 	--font-atkinson: 'Atkinson', sans-serif;
@@ -62,13 +103,13 @@
 	--gray: 166, 158, 184;
 	--gray-light: 62, 56, 74;
 	--gray-dark: 224, 219, 235;
-	--paper: #15131b;
+	--paper: #000000;
 	--paper-warm: #211d2b;
 	--surface: rgba(31, 28, 40, 0.88);
 	--surface-soft: rgba(31, 28, 40, 0.5);
 	--surface-strong: rgba(40, 35, 52, 0.74);
 	--accent-wash: rgba(169, 155, 225, 0.16);
-	--grid-line: rgba(239, 236, 247, 0.045);
+	--grid-line: transparent;
 	--code-bg: rgba(31, 28, 40, 0.82);
 	--code-fg: #f2edf9;
 	--code-ui: 242, 237, 249;
@@ -85,6 +126,11 @@
 	--syntax-token-punctuation: #d7d0e4;
 	--syntax-token-link: #8ec7ff;
 	--box-shadow: 0 2px 8px rgba(0, 0, 0, 24%), 0 18px 48px rgba(0, 0, 0, 34%);
+}
+::selection {
+	background-color: var(--accent);
+	color: var(--paper);
+	text-shadow: none;
 }
 body {
 	font-family: var(--font-atkinson);
@@ -110,6 +156,12 @@ body::before {
 	background-size: 44px 44px;
 	mask-image: linear-gradient(90deg, transparent 0%, black 18%, black 84%, transparent 100%);
 }
+:root[data-theme='dark'] body::before {
+	background-image: none;
+}
+:root[data-theme='dark'] footer {
+	background: var(--paper);
+}
 main {
 	width: 720px;
 	max-width: calc(100% - 2em);
@@ -126,6 +178,9 @@ h6 {
 	margin: 0 0 0.5rem 0;
 	color: rgb(var(--black));
 	line-height: 1.2;
+}
+#home-page :is(h1, h2, h3, h4) {
+	font-weight: 300;
 }
 h1 {
 	font-size: 3.052em;

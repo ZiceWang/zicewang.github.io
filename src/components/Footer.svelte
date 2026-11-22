@@ -1,10 +1,11 @@
 <script>
 	import XLink from './XLink.svelte';
+	let { embedded = false } = $props();
 	const today = new Date();
 </script>
 
-<footer>
-	&copy; {today.getFullYear()} Zice Wang. All rights reserved.
+<footer class:embedded>
+	<span class="copyright">&copy; {today.getFullYear()} Zice Wang. All rights reserved.</span>
 	<div class="social-links">
 		<XLink />
 		<a href="/rss/" class="rss-link" aria-label="RSS subscription">
@@ -61,5 +62,32 @@
 	}
 	.social-links a:hover {
 		color: var(--accent);
+	}
+	footer.embedded {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 0 0;
+		background: transparent;
+		font-size: 0.65rem;
+		text-align: left;
+	}
+	.embedded .social-links {
+		margin: 0;
+		align-items: center;
+	}
+	.embedded .social-links :global(svg) {
+		width: 18px;
+		height: 18px;
+	}
+	.embedded .rss-link {
+		font-size: 0.65rem;
+	}
+	@media (max-width: 420px) {
+		footer.embedded {
+			flex-wrap: wrap;
+			row-gap: 0.75rem;
+		}
 	}
 </style>

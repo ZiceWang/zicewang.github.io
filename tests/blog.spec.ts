@@ -4,6 +4,7 @@ test('header stays visible and mounted throughout navigation and history', async
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto('/blog/');
+	await expect(page.locator('.site-header')).toBeVisible();
 	await expect(page.locator('.site-header a[aria-current="page"]')).toHaveText('Blog');
 	await page.evaluate(() => {
 		const header = document.querySelector('.site-header')!;
@@ -56,16 +57,22 @@ test('header stays visible and mounted throughout navigation and history', async
 	expect(errors).toEqual([]);
 });
 
-test('home dial and theme survive a round trip without a document reload', async ({ page }) => {
+test('home sections, shared header, and theme survive a round trip without a document reload', async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
-	await expect(page.locator('.dial-item').first()).toBeVisible();
-	await page.evaluate(() => ((window as any).documentMarker = 'alive'));
+	await expect(page.locator('.brand-title')).toBeVisible();
+	await page.evaluate(() => {
+		(window as any).documentMarker = 'alive';
+		(window as any).homeHeader = document.querySelector('.site-header');
+	});
 	const before = await page.locator('html').getAttribute('data-theme');
+	await page.evaluate(() => window.scrollTo({ top: 80, behavior: 'instant' }));
 	await page.locator('[data-theme-toggle]').click();
 	const theme = before === 'dark' ? 'light' : 'dark';
 	await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-	await page.getByRole('button', { name: /Blog Notes/ }).click();
-	await page.locator('a[href="/blog/"]').click();
+	await page.locator('.archive-link').click();
 	await expect(page).toHaveURL(/\/blog\/$/);
 	await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 	await expect(page.locator('[data-theme-toggle]')).toHaveAttribute(
@@ -73,9 +80,16 @@ test('home dial and theme survive a round trip without a document reload', async
 		`Switch to ${before} theme`,
 	);
 	expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
-	await page.locator('.site-header .internal-links a[href="/"]').click();
-	await expect(page.locator('.dial-item').first()).toBeVisible();
+	await page.locator('.site-header h2 a[href="/"]').click();
+	await expect(page.locator('main.home')).toBeVisible();
+	await expect(page.locator('[data-home-section]')).toHaveCount(5);
 	expect(await page.evaluate(() => (window as any).documentMarker)).toBe('alive');
+	expect(
+		await page.evaluate(
+			() => document.querySelector('.site-header') === (window as any).homeHeader,
+		),
+	).toBe(true);
+	await page.evaluate(() => window.scrollTo({ top: 80, behavior: 'instant' }));
 	await page.locator('[data-theme-toggle]').click();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', before!);
 });
