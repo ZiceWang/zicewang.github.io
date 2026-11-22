@@ -430,8 +430,9 @@
 	}
 	.about-content { display: grid; gap: 4rem; }
 	.cv-link-wrap { position: relative; width: fit-content; }
-	.cv-arrow { position: absolute; top: calc(100% + .4rem); left: -.5rem; width: clamp(12rem, 24vw, 22rem); max-width: calc(100vw - 4rem); overflow: visible; pointer-events: none; color: var(--accent); }
-	.cv-arrow path { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+	.cv-arrow { display: none; position: absolute; top: calc(100% + .4rem); left: var(--cv-arrow-left, 0px); width: var(--cv-arrow-width, 0px); height: auto; aspect-ratio: 34 / 23; overflow: visible; pointer-events: none; color: var(--accent); }
+	.about:global([data-pinned]) .cv-arrow { display: block; }
+	.cv-arrow path { stroke: currentColor; stroke-width: var(--cv-arrow-stroke, 1.8); stroke-linecap: round; stroke-linejoin: round; }
 	@media (prefers-reduced-motion: no-preference) {
 		.about:global([data-scroll-scene]) .arrow-coil { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--cv-arrow-ink, 0)); }
 		.about:global([data-scroll-scene]) .arrow-tip { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--cv-arrow-ink, 0) - .8) * 5, 1)); }

@@ -20,6 +20,9 @@ export function scrollToAbout(target: HTMLElement) {
 export function aboutScroll(node: HTMLElement) {
 	const pin = node.querySelector<HTMLElement>('.scene-pin')!;
 	const header = document.querySelector<HTMLElement>('.site-header')!;
+	const rail = node.querySelector<HTMLElement>('.section-rail')!;
+	const cvLink = node.querySelector<HTMLElement>('.cv-link-wrap')!;
+	const arrow = node.querySelector<SVGSVGElement>('.cv-arrow')!;
 	const panels = [...node.querySelectorAll<HTMLElement>('[data-about-panel]')];
 	const reveals = [...node.querySelectorAll<HTMLElement>('[data-reveal]')].map((element) => {
 		const [start, end] = element.dataset.reveal!.split(',').map(Number);
@@ -76,11 +79,33 @@ export function aboutScroll(node: HTMLElement) {
 		node.style.setProperty('--scene-height', `${height}px`);
 		node.style.setProperty('--about-step', `${step}px`);
 		node.style.setProperty('--scene-distance', `${step * 3.5}px`);
-		pinned = !motion.matches && innerWidth > 720;
+		// A previous, wider arrow must not disable pinning when the viewport shrinks.
+		node.style.setProperty('--cv-arrow-width', '0px');
+		// Short landscape screens need normal reading flow rather than a fixed scene.
+		pinned = !motion.matches && innerWidth > 720 && height >= 400;
 		node.toggleAttribute('data-pinned', pinned);
 		if (pinned && pin.scrollHeight > height + 1) {
 			pinned = false;
 			node.removeAttribute('data-pinned');
+		}
+		if (pinned) {
+			const bounds = pin.getBoundingClientRect();
+			const padding = parseFloat(getComputedStyle(pin).paddingBottom);
+			const availableHeight = Math.max(
+				0,
+				bounds.bottom - padding - arrow.getBoundingClientRect().top - 2,
+			);
+			const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const width = Math.min(22 * rem, rail.clientWidth, (availableHeight * 340) / 230);
+			// Keep the arrow tip under the link, rather than anchoring the whole SVG to the viewport.
+			const left = Math.max(
+				0,
+				Math.min(rail.clientWidth - width, cvLink.clientWidth * 0.65 - (width * 107) / 340),
+			);
+			node.style.setProperty('--cv-arrow-width', `${width}px`);
+			node.style.setProperty('--cv-arrow-left', `${left}px`);
+			// Scale the pen width separately so normalized dashes keep following the SVG path.
+			node.style.setProperty('--cv-arrow-stroke', `${width > 0 ? (1.8 * 340) / width : 1.8}`);
 		}
 		node.toggleAttribute('data-scroll-scene', !motion.matches);
 		for (const panel of panels) panel.inert = false;
@@ -90,6 +115,8 @@ export function aboutScroll(node: HTMLElement) {
 	const resize = new ResizeObserver(measure);
 	resize.observe(pin);
 	resize.observe(header);
+	resize.observe(rail);
+	resize.observe(cvLink);
 	const fonts = new MutationObserver(measure);
 	fonts.observe(document.documentElement, {
 		attributes: true,

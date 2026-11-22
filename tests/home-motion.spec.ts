@@ -151,3 +151,54 @@ test('About keeps its title fixed while the right column changes with scroll', a
 	await expect(about.locator('[inert]')).toHaveCount(0);
 	for (const panel of await panels.all()) await expect(panel).toHaveCSS('opacity', '1');
 });
+
+test('CV arrow fits the space below its link across screen sizes', async ({ page }, info) => {
+	test.skip(info.project.name !== 'desktop');
+	for (const viewport of [
+		{ width: 1920, height: 720 },
+		{ width: 1440, height: 600 },
+		{ width: 1280, height: 720 },
+		{ width: 1024, height: 768 },
+		{ width: 768, height: 1024 },
+		{ width: 2560, height: 1080 },
+	]) {
+		await page.setViewportSize(viewport);
+		await page.goto(`/?arrow-size=${viewport.width}x${viewport.height}#about`);
+		await expect(page.locator('body')).toBeVisible();
+		const about = page.locator('#about');
+		await expect(about).toHaveAttribute('data-pinned');
+		await about.evaluate(element => {
+			const style = getComputedStyle(element);
+			window.scrollTo({ top: element.getBoundingClientRect().top + scrollY - parseFloat(style.getPropertyValue('--scene-top')) + 3.35 * parseFloat(style.getPropertyValue('--about-step')), behavior: 'instant' });
+		});
+		await expect.poll(() => about.evaluate(element => Number((element as HTMLElement).style.getPropertyValue('--cv-arrow-ink')))).toBe(1);
+		await expect(about.locator('.cv-arrow')).toBeInViewport({ ratio: .99 });
+		const geometry = await about.evaluate(element => {
+			const pin = element.querySelector<HTMLElement>('.scene-pin')!;
+			const svg = element.querySelector<SVGSVGElement>('.cv-arrow')!;
+			const arrow = svg.getBoundingClientRect();
+			const link = element.querySelector('.cv-link-wrap a')!.getBoundingClientRect();
+			const rail = element.querySelector('.section-rail')!.getBoundingClientRect();
+			const tip = new DOMPoint(107, 11).matrixTransform(svg.getScreenCTM()!);
+			const stroke = getComputedStyle(svg.querySelector('path')!);
+			return { arrow: arrow.toJSON(), link: link.toJSON(), rail: rail.toJSON(), tip: {x:tip.x,y:tip.y}, bottom: pin.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pin).paddingBottom), pinHeight: pin.clientHeight, scrollHeight: pin.scrollHeight, vectorEffect: stroke.vectorEffect, strokePixels: parseFloat(stroke.strokeWidth) * arrow.width / 340 };
+		});
+		expect(geometry.arrow.bottom).toBeLessThanOrEqual(geometry.bottom + 1);
+		expect(geometry.arrow.left).toBeGreaterThanOrEqual(geometry.rail.left - 1);
+		expect(geometry.arrow.right).toBeLessThanOrEqual(geometry.rail.right + 1);
+		expect(geometry.arrow.width / geometry.arrow.height).toBeCloseTo(340 / 230, 2);
+		expect(geometry.tip.x).toBeGreaterThanOrEqual(geometry.link.left);
+		expect(geometry.tip.x).toBeLessThanOrEqual(geometry.link.right);
+		expect(geometry.tip.y - geometry.link.bottom).toBeGreaterThan(0);
+		expect(geometry.tip.y - geometry.link.bottom).toBeLessThan(35);
+		expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.pinHeight + 1);
+		expect(geometry.vectorEffect).toBe('none');
+		expect(geometry.strokePixels).toBeCloseTo(1.8, 2);
+	}
+	await page.setViewportSize({ width: 844, height: 390 });
+	await expect(page.locator('#about')).not.toHaveAttribute('data-pinned');
+	await expect(page.locator('.cv-arrow')).toBeHidden();
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(page.locator('.cv-arrow')).toBeHidden();
+});
