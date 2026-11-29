@@ -51,7 +51,10 @@
 					<h1 id="home-title" class="brand-title draw-title" data-reveal="0,.44">
 						Zice Wang<span class="name-dot">.</span>
 					</h1>
-					<p class="hero-alias" data-reveal=".04,.35">Also known as <strong>Reyless</strong></p>
+					<p class="hero-alias" data-reveal=".04,.35">
+						<span class="chinese-name" lang="zh-Hans">汪子策</span>
+						<span aria-hidden="true"> · </span>Also known as <strong>Reyless</strong>
+					</p>
 				</div>
 				<div class="hero-aside">
 
@@ -754,6 +757,11 @@
 	.hero-alias strong {
 		color: var(--accent);
 		font-weight: 700;
+	}
+	.hero-alias .chinese-name {
+		color: var(--accent);
+		letter-spacing: .08em;
+		white-space: nowrap;
 	}
 
 	.hero-creative {

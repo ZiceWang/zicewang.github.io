@@ -11,7 +11,10 @@
 	<header class="profile">
 		<p class="eyebrow">About / Curriculum Vitae</p>
 		<h1>Zice Wang</h1>
-		<p class="profile-alias">Also known as Reyless</p>
+		<p class="profile-alias">
+			<span class="chinese-name" lang="zh-Hans">汪子策</span>
+			<span aria-hidden="true"> · </span>Also known as Reyless
+		</p>
 		<p class="affiliation">
 			Undergraduate <span aria-hidden="true">/</span> Northeastern University, China
 		</p>
@@ -247,5 +250,9 @@
 		margin: 1rem 0 0;
 		color: var(--accent);
 		font-size: 1rem;
+	}
+	.profile-alias .chinese-name {
+		letter-spacing: .08em;
+		white-space: nowrap;
 	}
 </style>
