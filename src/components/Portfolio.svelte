@@ -28,7 +28,7 @@
 				: drawIn(node);
 	}
 	afterNavigate((navigation) => {
-		if (navigation.type === 'popstate') return;
+		if (navigation.type === 'popstate' || navigation.shallow) return;
 		cancelAnimationFrame(anchorFrame);
 		anchorFrame = requestAnimationFrame(() => {
 			const target = document.getElementById(location.hash.slice(1));

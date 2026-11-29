@@ -5,11 +5,12 @@
 	import Footer from '../components/Footer.svelte';
 	import { drawIn } from '../lib/draw-in';
 	import { aboutScroll, scrollToAbout } from '../lib/about-scroll';
+	import { navigateHomeSection } from '../lib/home-navigation';
 	import { afterNavigate } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	let aboutAnchorFrame = 0;
 	afterNavigate(navigation => {
-		if (navigation.type === 'popstate') return;
+		if (navigation.type === 'popstate' || navigation.shallow) return;
 		cancelAnimationFrame(aboutAnchorFrame);
 		aboutAnchorFrame = requestAnimationFrame(() => {
 			const target = document.getElementById(location.hash.slice(1));
@@ -71,7 +72,7 @@
 			</div>
 			<div class="hero-foot draw-rule">
 				<p>Multimodal AI <span>/</span> Interpretability <span>/</span> Generative models</p>
-				<a class="scroll-link" href="/#about"
+				<a class="scroll-link" href="/#about" onclick={navigateHomeSection}
 					>Scroll to explore <span aria-hidden="true" class="scroll-mark"></span></a
 				>
 			</div>

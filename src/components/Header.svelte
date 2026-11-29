@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import XLink from './XLink.svelte';
-	import { homeSections, trackHomeSections } from '../lib/home-navigation';
+	import { homeSections, navigateHomeSection, trackHomeSections } from '../lib/home-navigation';
 	const section = $derived(page.url.pathname.split('/').filter(Boolean)[0] ?? '');
 	let activeHomeSection = $state('intro');
 	let progress = $state(0);
@@ -27,6 +27,7 @@
 				{#each homeSections as item}
 					<a
 						href={`/#${item.id}`}
+						onclick={navigateHomeSection}
 						class:active={activeHomeSection === item.id}
 						aria-current={activeHomeSection === item.id ? 'location' : undefined}>{item.label}</a
 					>
