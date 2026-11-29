@@ -95,6 +95,6 @@ Fonts are served locally; building and viewing the site does not require Google 
 
 GitHub Actions checks types, builds the static site, runs browser tests, and deploys the default branch to GitHub Pages. Other branches and pull requests run validation without deploying.
 
-Live site: https://zicewang.github.io/
+Live site: https://reyless.com/
 
 The RSS subscription page is at `/rss/`; readers subscribe to `/rss.xml`. The feed contains article summaries and permanent links.

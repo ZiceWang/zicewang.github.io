@@ -10,7 +10,7 @@ test('RSS subscription page is discoverable and copies the public feed address',
 	await page.getByRole('button', { name: 'Copy RSS feed address' }).click();
 	await expect(page.getByRole('status')).toHaveText('Feed address copied.');
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-		'https://zicewang.github.io/rss.xml',
+		'https://reyless.com/rss.xml',
 	);
 	await expect(page.getByRole('link', { name: /Open XML feed/ })).toHaveAttribute(
 		'href',
@@ -63,7 +63,7 @@ test('RSS XML has valid metadata, permanent article links, and channel artwork',
 	expect(feed.errors).toBe(0);
 	expect(feed.version).toBe('2.0');
 	expect(feed.title).toBe('Zice Wang');
-	expect(feed.self).toBe('https://zicewang.github.io/rss.xml');
+	expect(feed.self).toBe('https://reyless.com/rss.xml');
 	expect(feed.items.length).toBeGreaterThan(0);
 	const articlePaths = await page
 		.locator('.latest h3 a')
@@ -73,7 +73,7 @@ test('RSS XML has valid metadata, permanent article links, and channel artwork',
 	expect(feed.items.map((item) => new URL(item.link!).pathname)).toEqual(articlePaths);
 	for (const item of feed.items) {
 		expect(item.title).toBeTruthy();
-		expect(item.link).toMatch(/^https:\/\/zicewang.github.io\/blog\/.+\/$/);
+		expect(item.link).toMatch(/^https:\/\/reyless\.com\/blog\/.+\/$/);
 		expect(item.guid).toBe(item.link);
 		expect(Date.parse(feed.lastBuildDate!)).toBeGreaterThanOrEqual(Date.parse(item.pubDate!));
 	}
@@ -87,7 +87,7 @@ test('RSS subscription links remain usable without JavaScript', async ({ browser
 	try {
 		const page = await context.newPage();
 		await page.goto('http://127.0.0.1:4322/rss/');
-		await expect(page.locator('.feed-address')).toContainText('https://zicewang.github.io/rss.xml');
+		await expect(page.locator('.feed-address')).toContainText('https://reyless.com/rss.xml');
 		await expect(page.getByRole('link', { name: /Open XML feed/ })).toHaveAttribute(
 			'href',
 			'/rss.xml',
