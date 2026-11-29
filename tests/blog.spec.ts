@@ -174,14 +174,14 @@ test('static pages and feeds work without JavaScript', async ({ browser, request
 	await expect(page.locator('.footnote-ref')).toHaveText('1');
 	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 		'href',
-		'https://zicewang.github.io/blog/style-lab/',
+		'https://reyless.com/blog/style-lab/',
 	);
 	await context.close();
 	for (const endpoint of ['/rss.xml', '/sitemap-index.xml', '/sitemap-0.xml']) {
 		const response = await request.get(endpoint);
 		expect(response.ok()).toBe(true);
 		expect(response.headers()['content-type']).toContain('xml');
-		expect(await response.text()).toContain('https://zicewang.github.io');
+		expect(await response.text()).toContain('https://reyless.com');
 	}
 	const missing = await request.get('/blog/does-not-exist/');
 	expect(missing.status()).toBe(404);
